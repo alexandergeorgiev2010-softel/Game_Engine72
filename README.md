@@ -30,6 +30,21 @@ Demo4
 https://github.com/user-attachments/assets/1b167668-bd82-4216-b286-a1ac771416e5
 
 
+QLearning testing
+
+
+
+https://github.com/user-attachments/assets/0f9ed806-4f8e-410e-b31f-414994763061
+
+
+
+Plane Simulator 
+
+
+
+
+https://github.com/user-attachments/assets/edc384b1-d08e-48a8-8e9f-3b6a0416effc
+
 
 
 
