@@ -134,6 +134,15 @@ namespace Engine {
         updatePartTransforms();
     }
 
+    void Robot::jump(float strength)
+    {
+        bool& isResting = m_rigidBody.get_m_isResting();
+        if (isResting) {
+            m_rigidBody.get_m_velocity().y = strength;
+            isResting = false;
+        }
+    }
+
     Vec3 Robot::getPosition() const
     {
         return m_rigidBody.get_m_position();

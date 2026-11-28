@@ -33,6 +33,7 @@ add_executable(Game_Engine72
     src/Engine/World/MiniGameMode.cpp
     src/Engine/World/HabitatMode.cpp
     src/Engine/World/BattleArenaMode.cpp
+    src/Engine/World/PlaneSimulator.cpp
     src/Engine/Sensors/Ray.cpp
     src/Engine/Sensors/RaySensor.cpp
     src/Engine/Debug/Profiler.cpp

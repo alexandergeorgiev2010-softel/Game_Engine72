@@ -1,6 +1,7 @@
 #include "Engine/Renderer/Camera.h"
 #include "Engine/Math/Vec3.h"
 #include <cmath>
+#include <algorithm>
 
 namespace Engine {
     Camera::Camera(const Vec3& position)
@@ -69,6 +70,13 @@ namespace Engine {
 
     void Camera::Move(const Vec3& offset) {
         m_position += offset;
+    }
+
+    void Camera::SetPose(const Vec3& position, float yaw, float pitch) {
+        m_position = position;
+        m_yaw = yaw;
+        m_pitch = std::clamp(pitch, -1.5f, 1.5f);
+        UpdateDirection();
     }
 
     Vec3 Camera::getfront() const {

@@ -5,6 +5,7 @@
 #include "Engine/World/Obstacle.h"
 #include "Engine/Physics/AABB.h"
 #include <vector>
+#include <cstddef>
 
 namespace Engine {
 
@@ -13,6 +14,9 @@ namespace Engine {
         World();
 
         void setupHabitat();
+        void setupBasicTest();
+        void addTestObstacle(const Vec3& position, const Vec3& scale);
+        void removeLastTestObstacle();
 
         void draw() const;
 
@@ -27,6 +31,7 @@ namespace Engine {
     private:
         Terrain m_terrain;
         std::vector<Obstacle> m_obstacles;
+        std::size_t m_testObstacleStart = 0;
         Vec3 m_goalPosition;
     };
 

@@ -14,6 +14,7 @@
 #include "Engine/World/MiniGameMode.h"
 #include "Engine/World/HabitatMode.h"
 #include "Engine/World/BattleArenaMode.h"
+#include "Engine/World/PlaneSimulator.h"
 #include "Engine/Debug/Profiler.h"
 #include "Engine/Sensors/RaySensor.h"
 #include "Engine/Controllers/RobotController.h"
@@ -31,6 +32,8 @@ struct ApplicationConfig {
     bool habitatMode = false;
     bool battleArenaMode = false;
     bool ruleBasedMode = false;
+    bool basicTestMode = false;
+    bool planeSimulatorMode = false;
     float ruleBasedTurnNoiseRadians = 0.15f;
 };
 
@@ -54,6 +57,7 @@ private:
     MiniGameMode m_miniGame;
     HabitatMode m_habitat;
     BattleArenaMode m_battleArena;
+    PlaneSimulator m_planeSimulator;
 
     std::unique_ptr<RobotController> m_controller;
 

@@ -6,7 +6,9 @@ int main() {
     config.miniGameMode = false;
     config.habitatMode = false;
     config.battleArenaMode = false;
-    config.ruleBasedMode = true;
+    config.ruleBasedMode = false;
+    config.basicTestMode = true;
+    config.planeSimulatorMode = false;
     Engine::Application app(config);
     app.run();
 

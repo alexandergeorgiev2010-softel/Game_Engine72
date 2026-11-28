@@ -148,6 +148,40 @@ namespace Engine {
         }
     }
 
+    void World::setupBasicTest()
+    {
+        m_obstacles.clear();
+        m_goalPosition = Vec3(0.0f, GetTerrainHeight(0.0f, 80.0f), 80.0f);
+
+        auto add = [&](float x, float z, const Vec3& scale) {
+            m_obstacles.emplace_back(
+                Vec3(x, GetTerrainHeight(x, z) + scale.y, z), scale
+            );
+        };
+
+        add(0.0f, 22.0f, Vec3(4.0f, 4.0f, 4.0f));
+        add(-13.0f, 38.0f, Vec3(3.0f, 3.0f, 3.0f));
+        add(13.0f, 43.0f, Vec3(5.0f, 2.0f, 2.0f));
+        add(-6.0f, 60.0f, Vec3(2.0f, 5.0f, 5.0f));
+        add(10.0f, 72.0f, Vec3(4.0f, 2.0f, 4.0f));
+        m_testObstacleStart = m_obstacles.size();
+    }
+
+    void World::addTestObstacle(const Vec3& position, const Vec3& scale)
+    {
+        m_obstacles.emplace_back(
+            Vec3(position.x, GetTerrainHeight(position.x, position.z) + scale.y, position.z),
+            scale
+        );
+    }
+
+    void World::removeLastTestObstacle()
+    {
+        if (m_obstacles.size() > m_testObstacleStart) {
+            m_obstacles.pop_back();
+        }
+    }
+
     void World::draw() const
     {
         m_terrain.draw();

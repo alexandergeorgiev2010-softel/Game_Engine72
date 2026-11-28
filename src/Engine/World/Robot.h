@@ -25,6 +25,7 @@ public:
     void moveForward(float amount, const World& world);
     void moveBackward(float amount, const World& world);
     void rotate(float amount);
+    void jump(float strength = 12.0f);
     void setSize(float size);
     float getSize() const;
 

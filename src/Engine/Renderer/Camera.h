@@ -12,6 +12,7 @@ namespace Engine {
 
             void Rotate(float yawOffset, float pitchOffset);
             void Move(const Vec3& other);
+            void SetPose(const Vec3& position, float yaw, float pitch);
 
             Vec3 getfront() const;
             Vec3 getright() const;

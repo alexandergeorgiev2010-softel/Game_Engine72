@@ -7,6 +7,7 @@
 #include <GLFW/glfw3.h>
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <iostream>
 #include <random>
@@ -47,6 +48,13 @@ void Application::run()
         m_controller = std::make_unique<HumanController>();
         m_miniGame.reset(m_robot, m_world);
         std::cout << "Mini-game controls: arrows move, R resets the course.\n";
+    } else if (m_config.basicTestMode) {
+        m_world.setupBasicTest();
+        m_controller = std::make_unique<HumanController>();
+        std::cout << "Basic movement test: arrows move/turn, Space jumps, B adds a block, N removes the last added block, R resets robot.\n";
+    } else if (m_config.planeSimulatorMode) {
+        m_planeSimulator.reset();
+        std::cout << "Plane simulator: mouse steers, W/S change speed, F1 releases/captures mouse, R restarts. Fly through green gates.\n";
     } else if (m_config.ruleBasedMode) {
         std::random_device device;
         const std::uint32_t seed = device();
@@ -110,6 +118,27 @@ void Application::update(float deltaTime)
 {
     float speed = 20.0f;
 
+    if (m_config.planeSimulatorMode) {
+        if (m_window.IsKeyPressed(GLFW_KEY_ESCAPE)) m_running = false;
+        if (m_window.WasKeyPressed(GLFW_KEY_F1) || m_window.WasKeyPressed(GLFW_KEY_TAB)) {
+            m_window.ToggleMouseCapture();
+        }
+        m_planeSimulator.update(deltaTime, m_window);
+        m_camera.SetPose(m_planeSimulator.cameraPosition(),
+                         m_planeSimulator.cameraYaw(),
+                         m_planeSimulator.cameraPitch());
+        if (m_planeSimulator.crashed()) {
+            m_window.SetTitle("Plane Simulator | Crashed - press R to restart");
+        } else if (m_planeSimulator.passedGates() == 14) {
+            m_window.SetTitle("Plane Simulator | Course complete! | R restart");
+        } else {
+            m_window.SetTitle("Plane Simulator | Gates: " + std::to_string(m_planeSimulator.passedGates()) +
+                              "/14 | mouse steer | W/S speed | R restart");
+        }
+        m_cubeRotation += deltaTime;
+        return;
+    }
+
     if (m_WaitingForSecondWTap) {
         m_wTapTimer -= deltaTime;
 
@@ -161,6 +190,27 @@ void Application::update(float deltaTime)
     } else if (m_config.habitatMode) {
         m_habitat.step(deltaTime, m_window, m_robot, m_PhysicsWorld, m_world);
     } else {
+        if (m_config.basicTestMode) {
+            if (m_window.WasKeyPressed(GLFW_KEY_SPACE)) {
+                m_robot.jump();
+            }
+            if (m_window.WasKeyPressed(GLFW_KEY_B)) {
+                const Vec3 position = m_robot.getPosition();
+                const float rotation = m_robot.getRotation();
+                const float distance = 12.0f;
+                m_world.addTestObstacle(
+                    Vec3(position.x + std::sin(rotation) * distance, 0.0f,
+                         position.z + std::cos(rotation) * distance),
+                    Vec3(2.5f, 2.5f, 2.5f)
+                );
+            }
+            if (m_window.WasKeyPressed(GLFW_KEY_N)) {
+                m_world.removeLastTestObstacle();
+            }
+            if (m_window.WasKeyPressed(GLFW_KEY_R)) {
+                m_robot.reset(Vec3(0.0f, 0.0f, 0.0f), 0.0f, m_world);
+            }
+        }
         if (m_config.miniGameMode && m_window.WasKeyPressed(GLFW_KEY_R)) {
             m_miniGame.reset(m_robot, m_world);
         }
@@ -211,6 +261,9 @@ void Application::render()
     Mat4 projection = Mat4::Perspective(70.0f * 3.14159265 / 180.0f, aspect, 0.1f, 1000.0f);
     m_shader.setMat4("projection", projection);
 
+    if (m_config.planeSimulatorMode) {
+        m_planeSimulator.draw(m_cube, m_sphere, m_shader);
+    } else {
     m_world.draw();
 
     for (const Obstacle& obstacle : m_world.getObstacles()) {
@@ -220,7 +273,7 @@ void Application::render()
         m_shader.setMat4("model", obstacleModel);
         m_shader.setVec3(
             "color",
-            (m_config.habitatMode || m_config.battleArenaMode)
+                (m_config.habitatMode || m_config.battleArenaMode || m_config.basicTestMode)
                 ? Vec3(0.35f, 0.4f, 0.45f)
                 : Vec3(0.9f, 0.2f, 0.1f)
         );
@@ -232,7 +285,7 @@ void Application::render()
         m_miniGame.draw(m_cube, m_sphere, m_shader);
     }
 
-    if (!m_config.habitatMode && !m_config.battleArenaMode) {
+    if (!m_config.habitatMode && !m_config.battleArenaMode && !m_config.basicTestMode) {
         // Goal marker - base
         const Vec3& goal = m_world.GetGoalPosition();
 
@@ -312,6 +365,7 @@ void Application::render()
         }
 
         m_cube.draw();
+    }
     }
     }
 
